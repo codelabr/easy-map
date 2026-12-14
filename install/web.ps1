@@ -40,6 +40,38 @@ if ([Net.ServicePointManager]::SecurityProtocol -notmatch 'Tls12') {
     [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 }
 
+# `irm | iex` hands PowerShell a string, which the policy never inspects;
+# install.ps1 is a file, which it does. On a stock Windows client the policy
+# is Restricted, so the download below would succeed and the handover at the
+# end fail with "running scripts is disabled on this system". Raised here, not
+# at the handover, so nobody waits for 6 MB to learn it. Process scope lasts
+# as long as this window and is written nowhere.
+$Blocking = @('Restricted', 'AllSigned')
+if ((Get-ExecutionPolicy) -in $Blocking) {
+  try {
+    Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force
+  } catch {
+    # Fall through to the check below, which reports it properly.
+  }
+  if ((Get-ExecutionPolicy) -in $Blocking) {
+    # Group Policy outranks process scope, which is what `powershell
+    # -ExecutionPolicy Bypass` sets too, so no wording of the command gets
+    # past it. Say so, rather than fail later with an error that reads like a
+    # bug in the installer.
+    $imposed = Get-ExecutionPolicy -List |
+      Where-Object { $_.Scope -in 'MachinePolicy', 'UserPolicy' -and
+                     $_.ExecutionPolicy -ne 'Undefined' }
+    $who = if ($imposed) { "set by Group Policy ($($imposed[0].Scope))" } else { 'in force' }
+    throw ("PowerShell will not run script files on this machine: the execution " +
+           "policy is '$(Get-ExecutionPolicy)', $who, and a script cannot raise " +
+           "it. Ask whoever manages this machine to allow PowerShell scripts, or " +
+           "install from the offline zip package, which starts the installer from " +
+           "a .bat file instead.")
+  }
+  Write-Host ''
+  Write-Host 'execution policy raised to Bypass for this window only' -ForegroundColor DarkGray
+}
+
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('easy-map-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $temp | Out-Null
 

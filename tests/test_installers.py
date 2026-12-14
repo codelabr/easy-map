@@ -355,5 +355,61 @@ class TestTheBoundaryArchives(unittest.TestCase):
                 self.assertRegex(text, r"(rm -f|Remove-Item) [^\r\n]*tmp")
 
 
+class TestTheExecutionPolicy(unittest.TestCase):
+    """``irm | iex`` is exempt from the execution policy. What it starts is not.
+
+    The documented command pipes a string into PowerShell, and the policy
+    governs script files, so it runs on any machine. web.ps1 then calls
+    install.ps1 -- a file -- and on a stock Windows client, where the policy is
+    Restricted, that call fails with "running scripts is disabled on this
+    system". Reproduced here before the fix was written: a .ps1 invoked under
+    ``-ExecutionPolicy Restricted`` raises PSSecurityException, while the same
+    text piped to Invoke-Expression runs.
+    """
+
+    WEB = INSTALL / "web.ps1"
+
+    def text(self) -> str:
+        return self.WEB.read_text(encoding="utf-8")
+
+    def test_the_policy_is_raised_for_this_process(self):
+        self.assertRegex(
+            self.text(),
+            r"Set-ExecutionPolicy[^\r\n]*-Scope Process",
+            "web.ps1 does not raise the execution policy, so install.ps1 will "
+            "not start on a machine with the Windows default of Restricted")
+
+    def test_it_is_raised_before_the_download(self):
+        """Six megabytes, then a refusal, is the wrong order to find out."""
+        text = self.text()
+        self.assertLess(
+            text.index("Set-ExecutionPolicy"), text.index("Invoke-WebRequest"),
+            "web.ps1 raises the policy after downloading the package; a "
+            "machine that will refuse to run the installer should be told so "
+            "first")
+
+    def test_no_persistent_scope_is_touched(self):
+        """Process scope lasts as long as the window and is written nowhere.
+        An installer that changes CurrentUser or LocalMachine has altered the
+        machine's security settings to install a map-drawing skill.
+        """
+        for scope in ("CurrentUser", "LocalMachine", "MachinePolicy", "UserPolicy"):
+            with self.subTest(scope=scope):
+                self.assertNotRegex(
+                    self.text(), rf"Set-ExecutionPolicy[^\r\n]*-Scope {scope}",
+                    f"web.ps1 changes the {scope} execution policy, which "
+                    f"outlives the install")
+
+    def test_a_policy_it_cannot_raise_is_reported_rather_than_hit_later(self):
+        """Group Policy outranks process scope, so there is nothing to do but
+        say so. Without this the user meets the raw PowerShell error at the
+        handover and reads it as a broken installer."""
+        text = self.text()
+        self.assertIn("Group Policy", text,
+                      "web.ps1 no longer explains the one case it cannot fix")
+        self.assertIn('throw ("PowerShell will not run script files', text,
+                      "web.ps1 no longer stops when the policy blocks it")
+
+
 if __name__ == "__main__":
     unittest.main()
