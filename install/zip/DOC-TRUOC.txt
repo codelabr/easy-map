@@ -1,0 +1,33 @@
+﻿EASY-MAP — ĐỌC TRƯỚC KHI CÀI
+============================
+
+easy-map chuyển bảng số liệu Excel thành bản đồ chuyên đề, thông qua trò
+chuyện trong ChatGPT desktop (phần Codex).
+
+TRƯỚC KHI CÀI
+
+  Cài ChatGPT desktop, đăng nhập, rồi chọn Codex ở menu góc trên bên trái
+  một lần (tài liệu hướng dẫn, mục 2). Không dùng ChatGPT Classic.
+
+CÀI ĐẶT
+
+  Windows : nhấp đúp  CAI-DAT-WINDOWS.bat
+  macOS   : nhấp đúp  CAI-DAT-MACOS.command
+            (lần đầu macOS có thể chặn — xem tài liệu hướng dẫn, mục 4)
+
+  Cần có mạng một lần để tải thư viện Python (khoảng 130 MB).
+
+SỬ DỤNG
+
+  1. Mở lại ChatGPT desktop, chọn Codex.
+  2. Tạo một project gắn với thư mục này (tài liệu hướng dẫn, mục 5).
+  3. Trong project, đính kèm tệp Excel và nêu yêu cầu, ví dụ:
+       Vẽ bản đồ tỷ lệ điều trị ARV theo tỉnh từ tệp này.
+  4. Bấm đường dẫn trong câu trả lời để mở bản đồ. Mọi kết quả cũng
+     nằm trong thư mục  output
+
+LƯU Ý
+
+  - Làm việc ngay trong thư mục này. Nếu chuyển thư mục đi nơi khác,
+    chỉ cần trỏ lại thư mục của project tới vị trí mới.
+  - Hướng dẫn đầy đủ: tệp HUONG-DAN-CAI-DAT.pdf ngay trong thư mục này.

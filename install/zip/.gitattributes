@@ -1,0 +1,9 @@
+# Đuôi dòng của bộ cài phải cố định, bất kể core.autocrlf của máy commit.
+# Một script bash mang CRLF chết trên macOS với "bad interpreter: /bin/bash^M".
+*.sh       text eol=lf
+*.command  text eol=lf
+*.py       text eol=lf
+# cmd.exe và Windows PowerShell 5.1 cần CRLF
+*.bat      text eol=crlf
+*.ps1      text eol=crlf
+*.txt      text eol=crlf

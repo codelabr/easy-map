@@ -150,6 +150,8 @@ class TestTheUserGuideCountsTheWarningsCorrectly(unittest.TestCase):
 
     GUIDE = (pathlib.Path(__file__).resolve().parents[1]
              / "docs" / "HUONG-DAN-SU-DUNG.md")
+    #: Both user guides make the same two claims, and both can drift.
+    GUIDES = [GUIDE, GUIDE.with_name("HUONG-DAN-CAI-DAT-GOI-ZIP.md")]
 
     @unittest.skipIf(not (pathlib.Path(__file__).resolve().parents[1]
                           / "docs" / "HUONG-DAN-SU-DUNG.md").exists(),
@@ -159,10 +161,12 @@ class TestTheUserGuideCountsTheWarningsCorrectly(unittest.TestCase):
 
         from emap import messages as msg
 
-        text = self.GUIDE.read_text(encoding="utf-8")
-        stated = re.search(r"\*\*(\d+) cảnh báo\*\*", text)
-        self.assertIsNotNone(stated, "the guide no longer states a count")
-        self.assertEqual(int(stated.group(1)), len(msg.ISSUES))
+        for guide in (g for g in self.GUIDES if g.exists()):  # docs/ is not tracked
+            with self.subTest(guide=guide.name):
+                text = guide.read_text(encoding="utf-8")
+                stated = re.search(r"\*\*(\d+) cảnh báo\*\*", text)
+                self.assertIsNotNone(stated, "the guide no longer states a count")
+                self.assertEqual(int(stated.group(1)), len(msg.ISSUES))
 
     @unittest.skipIf(not (pathlib.Path(__file__).resolve().parents[1]
                           / "docs" / "HUONG-DAN-SU-DUNG.md").exists(),
@@ -179,9 +183,16 @@ class TestTheUserGuideCountsTheWarningsCorrectly(unittest.TestCase):
         source = pathlib.Path(easy_map.__file__).read_text(encoding="utf-8")
         known = set(re.findall(r'add_argument\("(--[a-z-]+)"', source))
         self.assertTrue(known, "no flags found in the command at all")
-        offered = set(re.findall(r"`(--[a-z-]+)", self.GUIDE.read_text(encoding="utf-8")))
-        self.assertTrue(offered, "the guide offers no flags at all")
-        self.assertEqual(sorted(offered - known), [])
+        for guide in (g for g in self.GUIDES if g.exists()):  # docs/ is not tracked
+            with self.subTest(guide=guide.name):
+                offered = set(re.findall(r"`(--[a-z-]+)", guide.read_text(encoding="utf-8")))
+                # The usage guide is the one that lists flags, so finding none
+                # there means the pattern stopped matching, not that the guide
+                # fell silent. The zip-install guide dropped its flag appendix on
+                # purpose - silence is the safe outcome this test protects.
+                if guide == self.GUIDE:
+                    self.assertTrue(offered, "the guide offers no flags at all")
+                self.assertEqual(sorted(offered - known), [])
 
 
 if __name__ == "__main__":

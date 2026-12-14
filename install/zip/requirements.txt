@@ -1,0 +1,15 @@
+# Thư viện của easy-map, ghim đúng bộ phiên bản mà toàn bộ test đã chạy xanh
+# (Python 3.13). pandas 3 và numpy 2.5 không còn chạy trên Python cũ, nên môi
+# trường của easy-map luôn được dựng trên Python 3.13.
+pandas==3.0.6
+numpy==2.5.3
+openpyxl==3.1.5
+# pandas cần xlrd để đọc tệp .xls đời cũ; thiếu nó thì .xls báo lỗi ImportError
+xlrd==2.0.2
+geopandas==1.1.4
+shapely==2.1.2
+pyogrio==0.13.0
+pyproj==3.8.0
+matplotlib==3.11.2
+mapclassify==2.11.0
+rapidfuzz==3.14.6
