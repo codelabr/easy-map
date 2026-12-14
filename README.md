@@ -6,12 +6,12 @@ to show it, warns about choices that would mislead, and draws nothing until you
 have agreed to a numbered plan.
 
 <p align="center">
-  <!-- Served from github.com rather than raw.githubusercontent.com. A
-       same-repo image resolves to that host however the path is written, and
-       it rate-limits anonymous traffic per IP, so a reader behind a busy
-       address gets a 429 instead of the picture. The copy under assets/ is
-       the one a clone gets. -->
-  <img src="https://github.com/user-attachments/assets/4f8ee320-5fb6-4326-bb8d-59ee6fd37e24" width="430"
+  <!-- Committed rather than uploaded through the GitHub comment box: an
+       attachment is served from a separate host that some networks do not
+       reach, so the picture was missing for part of the audience. The browser
+       frame is drawn by tools/frame_screenshot.py around the unframed map in
+       assets/example-map.png. -->
+  <img src=".github/assets/example-map.png" width="470"
        alt="Province-level map of Vietnam, provinces shaded by positivity rate with proportional circles for new diagnoses, an inset for Hoang Sa and Truong Sa, scale bar and legend.">
   <br>
   <sub>One request, drawn from <b>simulated</b> data.</sub>
@@ -31,9 +31,9 @@ shapefiles/
 ```
 
 A tier folder takes one dataset, as `.shp`, `.geojson`, `.json` or `.kml`. The
-folder names are yours — which tier is the coarser one is decided by counting
-units, not by reading the name — and a country with a single tier is drawn at
-the tier it has. Boundaries from **GADM** and **geoBoundaries** are read
+folder names are yours: which tier is the coarser one is decided by counting
+units, not by reading the name. A country with a single tier is drawn at the
+tier it has. Boundaries from **GADM** and **geoBoundaries** are read
 directly; anything else has its name column worked out from the data, and the
 skill says what it concluded and how sure it is.
 
@@ -44,7 +44,7 @@ One timestamped folder per request, holding:
 | | |
 |---|---|
 | `.png` | Print-quality maps, ready for a report or a slide |
-| `.html` | One interactive page — zoom, search by name, click a unit for its figures. Self-contained, so a single file can be emailed on its own |
+| `.html` | One interactive page: zoom, search by name, click a unit for its figures. Self-contained, so a single file can be emailed on its own |
 | `.csv` | The numbers actually drawn, after name matching and aggregation, for checking a figure without repeating the work |
 
 Time series render as video and as a page with a slider.
@@ -71,17 +71,17 @@ fetches Vietnam's administrative boundaries. Then **start a new assistant
 session**; one already open will not see it.
 
 The boundaries are **not** in this repository: they are attached to a release
-and downloaded on first install — about 88 MB to fetch, 135 MB unpacked. An
+and downloaded on first install, about 88 MB to fetch and 135 MB unpacked. An
 archive you place in `shapefiles/` yourself is used instead of downloading, so
 a machine with no internet access can still be set up. Pass `-SkipShapefiles` /
 `--skip-shapefiles` to skip the step entirely. The data is third-party and is
-**not** under this repository's licence — see
+**not** under this repository's licence; see
 [`shapefiles/README.md`](shapefiles/README.md).
 
 ## Using it
 
 Paste a table into the conversation, attach a spreadsheet, or leave one in
-`input/`. Then say what you want — in Vietnamese or English.
+`input/`. Then say what you want, in Vietnamese or English.
 
 The skill stops and asks you three times: after reading the data, to confirm
 what it thinks the table is; before drawing, with a numbered plan that includes
@@ -104,16 +104,16 @@ This boundary is the point of the project:
 | Asks the questions that are the user's to answer | Runs 15 cartographic checks before drawing |
 
 **Not one figure on the map comes from the language model.** All of the
-arithmetic lives in `skills/easy-map/scripts/emap/`, under more than 900
+arithmetic lives in `skills/easy-map/scripts/emap/`, under more than 1,000
 automated tests. Both numbers in this section are counted from the source by
 `tests/test_readme_numbers.py`, so they cannot quietly go stale.
 
-Separately, `tools/sweep_maps.py` draws more than 500 maps end to end — seven
-public-health programmes crossed with both administrative levels, every map
-type, both layouts, both languages, every classification, and time series — and
-reports any that failed. It runs on invented data over the real boundaries, and
-it is run deliberately rather than on every change: one province map costs about
-28 seconds of geometry.
+Separately, `tools/sweep_maps.py` draws more than 500 maps end to end, across
+seven public-health programmes crossed with both administrative levels, every
+map type, both layouts, both languages, every classification, and time series,
+then reports any that failed. It runs on invented data over the real
+boundaries, and is run deliberately rather than on every change: one province
+map costs about 28 seconds of geometry.
 
 ## Limitations
 
@@ -123,7 +123,7 @@ it is run deliberately rather than on every change: one province map costs about
   dividing meridian is a cartographic decision the geometry does not contain, so
   no country gets a corner box until somebody writes the meridian into the
   country profile. The skill warns when a frame has stretched to hold distant
-  land, says how much of the page was lost, and names the line to write — it
+  land, says how much of the page was lost, and names the line to write. It
   will not pick the meridian for you. One meridian cannot separate every
   country's territory: the United States has Alaska to the west and Puerto Rico
   to the east.
@@ -136,7 +136,7 @@ it is run deliberately rather than on every change: one province map costs about
   what it has been shown to change.
 - A series crossing the 2025 boundary needs the `sap_nhap` field in the
   shapefile; without it, older province names will not join. That field is
-  Vietnam's alone — no other source carries a merger history.
+  Vietnam's alone; no other source carries a merger history.
 - Your spreadsheet is read by an AI assistant, so its contents leave your
   machine. The drawing itself runs locally.
 
@@ -151,7 +151,7 @@ Where to find boundaries for another country: [GADM](https://gadm.org) covers
 most of the world but **forbids redistribution**, so keep those files to
 yourself. [geoBoundaries](https://www.geoboundaries.org) is open under ODbL 1.0.
 A shapefile from either may arrive without a `.cpg` file, in which case accented
-names decode wrongly — the skill detects that, repairs it, and tells you.
+names decode wrongly. The skill detects that, repairs it, and tells you.
 
 ## Licence
 
