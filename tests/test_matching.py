@@ -31,6 +31,13 @@ class TestNormalize(unittest.TestCase):
         self.assertEqual(matching.normalize("Phường Ba Đình", matching.VIETNAM), "ba dinh")
         self.assertEqual(matching.normalize("Thành phố Huế", matching.VIETNAM), "hue")
 
+    def test_strips_the_special_zone_prefix(self):
+        """The 2025 reform added 'đặc khu'; the shapefile names them bare."""
+        self.assertEqual(matching.normalize("Đặc khu Cát Hải", matching.VIETNAM), "cat hai")
+        self.assertEqual(matching.normalize("đặc khu Bạch Long Vĩ", matching.VIETNAM),
+                         "bach long vi")
+        self.assertEqual(matching.normalize("Cát Hải", matching.VIETNAM), "cat hai")
+
     def test_strips_abbreviated_prefixes(self):
         """Punctuation is removed first, so 'P.' has to be matched bare."""
         self.assertEqual(matching.normalize("P. Phú Hồ", matching.VIETNAM), "phu ho")

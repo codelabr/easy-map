@@ -36,8 +36,11 @@ UNMATCHED = "unmatched"
 #: Longest first. Punctuation is stripped before this runs, so the abbreviated
 #: forms are listed bare as well — otherwise "P. Phú Hồ" never loses its "P."
 #: and only ever reaches its commune through a fuzzy guess.
+#: "dac khu" is the special zone the 2025 reform created (Cát Hải, Bạch Long Vĩ,
+#: Phú Quốc, Côn Đảo...): a table writing "Đặc khu Cát Hải" otherwise reached
+#: the shapefile's "Cát Hải" only through a fuzzy guess the user had to approve.
 _VN_PREFIXES = (
-    "thanh pho", "thi tran", "thi xa", "huyen", "phuong", "quan", "tinh", "xa",
+    "thanh pho", "thi tran", "dac khu", "thi xa", "huyen", "phuong", "quan", "tinh", "xa",
     "tp", "tt", "tx", "p", "x", "q", "h",
 )
 
