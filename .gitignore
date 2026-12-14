@@ -15,10 +15,8 @@ shapefiles/*.zip
 dist/
 
 slidedeck/
-easy-map-introduction.html
-easy-map-introduction.pptx
-easy-map-gioi-thieu.html
-easy-map-gioi-thieu.pptx
+# The built decks live in docs/ now, which is ignored whole; the four rules
+# that named them at the repository root are gone with the files.
 docs/
 tools/build_abstract_docx.py
 tools/check_abstract_pages.py
